@@ -54,3 +54,51 @@ Final goal is to integrate BASH.
 - file system (TODO)
 
 - (much work)
+
+### Memory Map - for the record
+ 
+    0x00000 ┌──────────────────────────────────────────┐
+            │ Real-Mode IVT (1 KB)                     │ ◄── DEAD (Obsolete once IDT loads)
+    0x00400 ├──────────────────────────────────────────┤
+            │ BIOS Data Area (BDA) (256 B)             │ ◄── Harmless legacy hardware data
+    0x00500 ├──────────────────────────────────────────┤
+            │ Unused Conventional RAM (~2.7 KB)        │
+    0x01000 ├──────────────────────────────────────────┤
+            │ kernel code & data (kernel.bin)          │ ◄── ACTIVE (54 sectors)
+            │ (.text, .rodata, .data, .bss)            │
+            │                                          │
+    0x07C00 ├──────────────────────────────────────────┤
+            │ MBR Bootloader (512 B)                   │ ◄── DEAD (Safe to overwrite)
+    0x07E00 ├──────────────────────────────────────────┤
+            │ E820 Memory Map Table                    │ ◄── Used once by pmm_init()
+    0x08200 ├──────────────────────────────────────────┤
+            │ Kernel stack    (~540 KB)                │
+    0x90000 ├──────────────────────────────────────────┤
+            │ EDBA                                     │
+    0xA0000 ├──────────────────────────────────────────┤
+            │ Video memory                             │
+    0xC0000 ├──────────────────────────────────────────┤
+            │ Motherboard ROM & BIOS                   │
+    1MB     ├──────────────────────────────────────────┤
+            │ process page directories                 │
+    2MB     ├──────────────────────────────────────────┤
+            │ kernel heap                              │
+    4MB     ├──────────────────────────────────────────┤
+            │ user process                             │
+    4GB     └──────────────────────────────────────────┘ 
+
+### Disk Map 
+
+    0x0000  ┌──────────────────────────────────────────┐
+            │ Bootloader (446 B)                       │ 
+            │ Partition Table Entry (64 B)             │ 
+            │ 0xaa55 (2 B)                             │
+    0x0200  ├──────────────────────────────────────────┤
+            │ kernel binary (sector 1 - 63)            │ 
+    0x0800  ├──────────────────────────────────────────┤ 
+            │ reserved                                 │
+    1MB     ├──────────────────────────────────────────┤
+            │ actual disk                              │ 
+                                                      
+
+### paging
